@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مُحَوِّل الحِوار - زَيْنَب وَخَديجَة</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tajawal ve Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=400;500;600;700&family=Tajawal:wght=500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti for Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        /* Arakom Yazı Tipi Tanımlaması */
+        @font-face {
+            font-family: 'Arakom';
+            src: local('Arakom'), local('Arakom-Regular'), url('fonts/Arakom.woff2') format('woff2'), url('fonts/Arakom.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        body {
+            font-family: 'Arakom', 'Tajawal', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e2e8f0 100%);
+        }
+        
+        .arabic-font {
+            font-family: 'Arakom', 'Tajawal', sans-serif;
+        }
+
+        /* Özel dropdown açılır menü konumlandırması */
+        .custom-dropdown-menu {
+            display: none;
+            position: absolute;
+            z-index: 50;
+            background: white;
+            border: 2px solid #cbd5e1;
+            border-radius: 1.25rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            min-width: 260px;
+            right: 0;
+            top: 110%;
+        }
+        .custom-dropdown-menu.show {
+            display: block;
+        }
+
+        /* Yukarı doğru açılma sınıfı */
+        .custom-dropdown-menu.open-up {
+            top: auto;
+            bottom: 115%;
+            box-shadow: 0 -20px 25px -5px rgba(0, 0, 0, 0.1), 0 -10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-center text-gray-800 overflow-x-hidden py-2">
+
+    <!-- Başlangıç / Giriş Ekranı (Start Screen) -->
+    <div id="startScreen" class="fixed inset-0 z-[150] bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 flex flex-col items-center justify-center p-6 text-white text-center">
+        <div class="max-w-2xl w-full bg-white/10 backdrop-blur-md p-12 rounded-[2rem] border border-white/20 shadow-2xl">
+            <div class="w-28 h-28 bg-emerald-500 text-white rounded-full flex items-center justify-center text-5xl mx-auto mb-8 shadow-lg shadow-emerald-500/30 animate-pulse">
+                <i class="fa-solid fa-comments"></i>
+            </div>
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-black mb-6 arabic-font leading-normal">مُحَوِّل الحِوار</h1>
+            <p class="text-lg sm:text-xl md:text-2xl mb-8 text-indigo-100/90 leading-relaxed arabic-font">
+                أَجْرِ حِوارًا مُماثِلًا لِلْحِوار التّالي مُسْتَبْدِلًا ما تَحْتَهُ خَطّ بِالكَلِمات الآتِيَة.
+            </p>
+            <button onclick="startActivity()" class="w-full py-5 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-2xl sm:text-3xl rounded-3xl shadow-2xl shadow-emerald-500/20 hover:shadow-emerald-600/30 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-4">
+                <i class="fa-solid fa-play"></i> <span>اِبْدَأْ</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Üst Yönerge ve Süre Barı -->
+    <header class="bg-white/95 backdrop-blur-md shadow-md sticky top-0 z-50 border-b border-gray-100 mb-1">
+        <div class="max-w-5xl mx-auto px-4 py-2 flex flex-col md:flex-row items-center justify-between gap-3">
+            <!-- Yönerge Alanı -->
+            <div class="flex items-center space-x-4 space-x-reverse w-full md:w-auto">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md shadow-indigo-100 shrink-0 hidden sm:block">
+                    <i class="fa-solid fa-circle-info text-lg"></i>
+                </div>
+                <div>
+                    <p class="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-800 leading-snug tracking-tight arabic-font">
+                        أَجْرِ حِوارًا مُماثِلًا لِلْحِوار التّالي مُسْتَبْدِلًا ما تَحْتَهُ خَطّ بِالكَلِمات الآتِيَةِ.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Süre Sayacı ve İlerleme Paneli -->
+            <div class="flex items-center gap-2.5 w-full md:w-auto justify-end shrink-0">
+                <!-- Süre Sayacı -->
+                <div id="timerContainer" class="flex items-center gap-1.5 bg-rose-50 border border-rose-100 text-rose-700 px-3 py-1.5 rounded-xl text-sm sm:text-base font-bold">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span class="opacity-80">الوَقْت:</span>
+                    <span id="timerValue" class="font-mono">00:00</span>
+                </div>
+                <!-- İlerleme -->
+                <div class="flex items-center gap-1.5 bg-indigo-50 border border-indigo-100 text-indigo-700 px-3 py-1.5 rounded-xl text-sm sm:text-base font-bold">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span class="opacity-80">نِسْبَة الإِنْجاز:</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+            </div>
+        </div>
+        <!-- İlerleme Çubuğu -->
+        <div class="w-full bg-gray-100 h-1.5 overflow-hidden">
+            <div id="progressBar" class="bg-indigo-600 h-full w-0 transition-all duration-500"></div>
+        </div>
+    </header>
+
+    <!-- Ana Gövde -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-1.5 flex-grow flex flex-col justify-center overflow-visible">
+        
+        <!-- Tek Sütunlu İnteraktif Diyalog Alanı -->
+        <div class="bg-white rounded-[2rem] p-4 sm:p-5 md:p-6 shadow-xl border border-gray-100 flex flex-col justify-between overflow-visible">
+            
+            <!-- Kelime Havuzu -->
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-gray-700 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+                        مَخْزَن الكَلِمات الجَديدَة
+                    </span>
+                    <button onclick="resetAll()" class="text-xs sm:text-sm font-bold text-red-500 hover:text-red-700 hover:bg-red-50 px-2.5 py-1 rounded-xl transition-all flex items-center gap-1">
+                        <i class="fa-solid fa-trash-can"></i> إِعادَة التَّهْيِئَة
+                    </button>
+                </div>
+
+                <!-- Kelime Havuzu Kutuları -->
+                <div id="wordPool" class="flex flex-wrap gap-2.5 justify-center p-3 sm:p-4 bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl min-h-[55px] items-center">
+                    <!-- JS ile dinamik doldurulacak -->
+                </div>
+            </div>
+
+            <!-- Diyalog Akışı -->
+            <div class="space-y-3 bg-slate-50/50 p-3 sm:p-4 rounded-2xl border border-gray-100 overflow-visible">
+                
+                <!-- 1. Balon: زَيْنَب -->
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="w-20 sm:w-24 h-9 sm:h-10 rounded-xl bg-sky-100 text-sky-950 border border-sky-300 flex items-center justify-center font-bold text-sm sm:text-base md:text-lg shrink-0 shadow-sm arabic-font select-none">زَيْنَب</div>
+                    <div class="flex-grow bg-white p-3 rounded-2xl rounded-tr-none shadow-sm border border-gray-100 relative overflow-visible">
+                        <div class="text-lg sm:text-xl md:text-2xl lg:text-3xl text-gray-800 leading-normal flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                            <span>مَرْحَبًا، مِنْ أَيْن أَنْتِ؟</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Balon: خَديجَة -->
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="w-20 sm:w-24 h-9 sm:h-10 rounded-xl bg-pink-100 text-pink-950 border border-pink-300 flex items-center justify-center font-bold text-sm sm:text-base md:text-lg shrink-0 shadow-sm arabic-font select-none">خَديجَة</div>
+                    <div class="flex-grow bg-white p-3 rounded-2xl rounded-tr-none shadow-sm border border-gray-100 relative overflow-visible">
+                        <div class="text-lg sm:text-xl md:text-2xl lg:text-3xl text-gray-800 leading-normal flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                            <span>أَنَا مِنْ</span>
+                            
+                            <!-- TÜRKİYE KELİMESİ SABİT BİR METİNDİR -->
+                            <span>تُرْكِيا</span>
+
+                            <span>، وَ</span>
+
+                            <!-- Slot 2: أَسْكُنُ (Hedef: أَعيشُ) -->
+                            <div id="slot-2-container" class="relative inline-block">
+                                <button onclick="toggleDropdown(2)" id="slot-2" class="border-2 border-indigo-200 hover:border-indigo-400 px-3 py-0.5 bg-indigo-50/30 rounded-xl font-bold text-indigo-800 cursor-pointer transition-all duration-200 inline-flex items-center gap-1 text-lg sm:text-xl md:text-2xl lg:text-3xl underline decoration-2 decoration-indigo-400 underline-offset-4">
+                                    <span class="word-text">أَسْكُنُ</span> <i class="fa-solid fa-caret-down text-xs opacity-60"></i>
+                                </button>
+                                <div id="dropdown-2" class="custom-dropdown-menu"></div>
+                            </div>
+
+                            <span>فِي</span>
+
+                            <!-- Slot 3: بورْصَة (Hedef: قونْيا / قَيْصَري) -->
+                            <div id="slot-3-container" class="relative inline-block">
+                                <button onclick="toggleDropdown(3)" id="slot-3" class="border-2 border-indigo-200 hover:border-indigo-400 px-3 py-0.5 bg-indigo-50/30 rounded-xl font-bold text-indigo-800 cursor-pointer transition-all duration-200 inline-flex items-center gap-1 text-lg sm:text-xl md:text-2xl lg:text-3xl underline decoration-2 decoration-indigo-400 underline-offset-4">
+                                    <span class="word-text">بورْصَة</span> <i class="fa-solid fa-caret-down text-xs opacity-60"></i>
+                                </button>
+                                <div id="dropdown-3" class="custom-dropdown-menu"></div>
+                            </div>
+
+                            <span>.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Balon: زَيْنَب -->
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="w-20 sm:w-24 h-9 sm:h-10 rounded-xl bg-sky-100 text-sky-950 border border-sky-300 flex items-center justify-center font-bold text-sm sm:text-base md:text-lg shrink-0 shadow-sm arabic-font select-none">زَيْنَب</div>
+                    <div class="flex-grow bg-white p-3 rounded-2xl rounded-tr-none shadow-sm border border-gray-100 relative overflow-visible">
+                        <div class="text-lg sm:text-xl md:text-2xl lg:text-3xl text-gray-800 leading-normal flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                            
+                            <!-- Slot 4: بورْصَة (Hedef: قونْيا / قَيْصَري) -->
+                            <div id="slot-4-container" class="relative inline-block">
+                                <button onclick="toggleDropdown(4)" id="slot-4" class="border-2 border-indigo-200 hover:border-indigo-400 px-3 py-0.5 bg-indigo-50/30 rounded-xl font-bold text-indigo-800 cursor-pointer transition-all duration-200 inline-flex items-center gap-1 text-lg sm:text-xl md:text-2xl lg:text-3xl underline decoration-2 decoration-indigo-400 underline-offset-4">
+                                    <span class="word-text">بورْصَة</span> <i class="fa-solid fa-caret-down text-xs opacity-60"></i>
+                                </button>
+                                <div id="dropdown-4" class="custom-dropdown-menu"></div>
+                            </div>
+
+                            <span>مَدينَة جَميلَة جِدًّا.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Balon: خَديجَة -->
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="w-20 sm:w-24 h-9 sm:h-10 rounded-xl bg-pink-100 text-pink-950 border border-pink-300 flex items-center justify-center font-bold text-sm sm:text-base md:text-lg shrink-0 shadow-sm arabic-font select-none">خَديجَة</div>
+                    <div class="flex-grow bg-white p-3 rounded-2xl rounded-tr-none shadow-sm border border-gray-100 relative overflow-visible">
+                        <div class="text-lg sm:text-xl md:text-2xl lg:text-3xl text-gray-800 leading-normal flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                            <span>نَعَمْ، هَذا صَحيح، هِي مَشْهورَة بِ</span>
+                            
+                            <!-- Slot 5: الأَماكِن التّاريخِيَّة (Hedef: الأَطْعِمَة اللَّذيذَة) -->
+                            <div id="slot-5-container" class="relative inline-block">
+                                <button onclick="toggleDropdown(5)" id="slot-5" class="border-2 border-indigo-200 hover:border-indigo-400 px-3 py-0.5 bg-indigo-50/30 rounded-xl font-bold text-indigo-800 cursor-pointer transition-all duration-200 inline-flex items-center gap-1 text-lg sm:text-xl md:text-2xl lg:text-3xl underline decoration-2 decoration-indigo-400 underline-offset-4">
+                                    <span class="word-text">الأَماكِن التّاريخِيَّة</span> <i class="fa-solid fa-caret-down text-xs opacity-60"></i>
+                                </button>
+                                <div id="dropdown-5" class="custom-dropdown-menu open-up"></div>
+                            </div>
+
+                            <span>.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Balon: زَيْنَب -->
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="w-20 sm:w-24 h-9 sm:h-10 rounded-xl bg-sky-100 text-sky-950 border border-sky-300 flex items-center justify-center font-bold text-sm sm:text-base md:text-lg shrink-0 shadow-sm arabic-font select-none">زَيْنَب</div>
+                    <div class="flex-grow bg-white p-3 rounded-2xl rounded-tr-none shadow-sm border border-gray-100 relative overflow-visible">
+                        <div class="text-lg sm:text-xl md:text-2xl lg:text-3xl text-gray-800 leading-normal flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                            <span>نَعَمْ، أَعْرِفُ هَذا، هَلْ</span>
+
+                            <!-- Slot 6: بورْصَة (Hedef: قونْيا / قَيْصَري) -->
+                            <div id="slot-6-container" class="relative inline-block">
+                                <button onclick="toggleDropdown(6)" id="slot-6" class="border-2 border-indigo-200 hover:border-indigo-400 px-3 py-0.5 bg-indigo-50/30 rounded-xl font-bold text-indigo-800 cursor-pointer transition-all duration-200 inline-flex items-center gap-1 text-lg sm:text-xl md:text-2xl lg:text-3xl underline decoration-2 decoration-indigo-400 underline-offset-4">
+                                    <span class="word-text">بورْصَة</span> <i class="fa-solid fa-caret-down text-xs opacity-60"></i>
+                                </button>
+                                <div id="dropdown-6" class="custom-dropdown-menu open-up"></div>
+                            </div>
+
+                            <span>مَدينَة كَبيرَة؟</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Balon: خَديجَة (Seçilebilir Ankara/Kıyaslama Slotu) -->
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="w-20 sm:w-24 h-9 sm:h-10 rounded-xl bg-pink-100 text-pink-950 border border-pink-300 flex items-center justify-center font-bold text-sm sm:text-base md:text-lg shrink-0 shadow-sm arabic-font select-none">خَديجَة</div>
+                    <div class="flex-grow bg-white p-3 rounded-2xl rounded-tr-none shadow-sm border border-gray-100 relative overflow-visible">
+                        <div class="text-lg sm:text-xl md:text-2xl lg:text-3xl text-gray-800 leading-normal flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                            <span>نَعَمْ، وَلَكِنْ</span>
+                            
+                            <!-- Slot 7: أَنْقَرَة (Seçilebilir Slot - Ancak Kelime Mahzeninde yok!) -->
+                            <div id="slot-7-container" class="relative inline-block">
+                                <button onclick="toggleDropdown(7)" id="slot-7" class="border-2 border-indigo-200 hover:border-indigo-400 px-3 py-0.5 bg-indigo-50/30 rounded-xl font-bold text-indigo-800 cursor-pointer transition-all duration-200 inline-flex items-center gap-1 text-lg sm:text-xl md:text-2xl lg:text-3xl underline decoration-2 decoration-indigo-400 underline-offset-4">
+                                    <span class="word-text">أَنْقَرَة</span> <i class="fa-solid fa-caret-down text-xs opacity-60"></i>
+                                </button>
+                                <div id="dropdown-7" class="custom-dropdown-menu open-up"></div>
+                            </div>
+
+                            <span>أَكْبَر مِنْها.</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Alt Eylem ve Kontrol Butonları -->
+            <div class="mt-4 pt-3 border-t border-gray-100 flex flex-col sm:flex-row gap-3 items-center justify-between">
+                <button id="modelAnswerBtn" onclick="showModelAnswer()" disabled class="w-full sm:w-auto px-5 py-2.5 bg-gray-100 text-gray-400 font-bold text-base sm:text-lg rounded-xl opacity-50 cursor-not-allowed transition-all border border-transparent">
+                    <i class="fa-solid fa-eye mr-2"></i> عَرْض الحَلّ النَّموذَجِيّ
+                </button>
+                <button id="checkBtn" onclick="evaluateActivity()" class="w-full sm:w-auto px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg sm:text-xl rounded-xl shadow-md shadow-indigo-100 hover:shadow-indigo-200 transition-all flex items-center justify-center space-x-2 space-x-reverse">
+                    <i class="fa-solid fa-circle-check"></i> <span>اِخْتَبِرْ</span>
+                </button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Model Çözüm Modalı -->
+    <div id="modelAnswerModal" class="hidden fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] max-w-xl w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="hideModelAnswer()" class="absolute top-5 left-5 text-gray-400 hover:text-gray-600 transition-all">
+                <i class="fa-solid fa-xmark text-2xl"></i>
+            </button>
+            <h3 class="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-circle-info text-indigo-600"></i> الحِوار النِّهائِيّ المَطْلوب
+            </h3>
+            <div class="space-y-4">
+                <div class="bg-indigo-50 p-5 rounded-3xl text-lg sm:text-xl md:text-2xl space-y-3 text-indigo-950 border border-indigo-100 font-medium leading-relaxed">
+                    <p><strong>زَيْنَب:</strong> مَرْحَبًا، مِنْ أَيْن أَنْتِ؟</p>
+                    <p><strong>خَديجَة:</strong> أَنَا مِنْ <span class="text-gray-600 font">تُرْكِيا</span>، وَ<span class="text-emerald-700 font-bold">أَعيشُ</span> في <span class="text-emerald-700 font-bold">قَيْصَري</span>.</p>
+                    <p><strong>زَيْنَب:</strong> <span class="text-emerald-700 font-bold">قَيْصَري</span> مَدينَة جَميلَة جِدًّا.</p>
+                    <p><strong>خَديجَة:</strong> نَعَمْ، هَذا صَحيح، هِي مَشْهورَة بِ<span class="text-emerald-700 font-bold">الأَطْعِمَة اللَّذيذَة</span>.</p>
+                    <p><strong>زَيْنَب:</strong> نَعَمْ، أَعْرِفُ هَذا، هَلْ <span class="text-emerald-700 font-bold">قَيْصَري</span> مَدينَة كَبيرَة؟</p>
+                    <p><strong>خَديجَة:</strong> نَعَمْ، وَلَكِنْ <span class="text-emerald-700 font-bold">قونْيا</span> أَكْبَر مِنْها.</p>
+                </div>
+            </div>
+            <div class="mt-6">
+                <button onclick="hideModelAnswer()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl text-base sm:text-lg transition-all">فَهِمْتُ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Başarı Sonuç Bildirim Kutusu -->
+    <div id="resultModal" class="hidden fixed inset-0 z-[110] bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] max-w-lg w-full p-8 sm:p-10 shadow-2xl text-center relative border border-gray-100">
+            <div class="w-20 h-20 bg-emerald-100 text-emerald-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-4 animate-bounce">
+                🎉
+            </div>
+            <h3 class="text-2xl sm:text-3xl md:text-4xl font-black text-gray-800 mb-2">أَحْسَنْتِ! رائِع</h3>
+            <p class="text-base sm:text-lg text-gray-500 mb-6">لَقَدْ نَجَحْتِ في تَحْويل الحِوار بِشَكْل صَحيح وَدَقيق!</p>
+            
+            <div class="bg-slate-50 p-4 rounded-3xl mb-6 flex flex-col items-center justify-center">
+                <span class="block text-xs sm:text-sm text-gray-400 font-bold uppercase tracking-wider">الوَقْت المُسْتَغْرَق</span>
+                <span id="resultTime" class="text-2xl font-black text-indigo-600">00:00</span>
+            </div>
+
+            <div class="flex space-x-3 space-x-reverse">
+                <button onclick="closeResultModal(); resetAll();" class="flex-1 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base sm:text-lg rounded-2xl transition-all">أَعِد التَّدْريب</button>
+                <button onclick="closeResultModal();" class="flex-1 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-base sm:text-lg rounded-2xl transition-all">إِغْلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Kelime havuzundan 'أَنْقَرَة' kelimesi çıkarılmıştır.
+        const poolWords = [
+            'قَيْصَري',
+            'الأَطْعِمَة اللَّذيذَة',
+            'قونْيا',
+            'أَعيشُ'
+        ];
+
+        // Slotların orijinal kelimeleri, seçilen değerleri ve beklenen doğrular
+        const dialogueData = {
+            2: { original: 'أَسْكُنُ', selected: null, correct: ['أَعيشُ'] },
+            3: { original: 'بورْصَة', selected: null, correct: ['قَيْصَري'] },
+            4: { original: 'بورْصَة', selected: null, correct: ['قَيْصَري'] },
+            5: { original: 'الأَماكِن التّاريخِيَّة', selected: null, correct: ['الأَطْعِمَة اللَّذيذَة'] },
+            6: { original: 'بورْصَة', selected: null, correct: ['قَيْصَري'] },
+            7: { original: 'أَنْقَرَة', selected: null, correct: ['قونْيا'] }
+        };
+
+        let timerInterval = null;
+        let elapsedSeconds = 0;
+
+        // Web Audio API ile basit ses efektleri üretici
+        class AudioSFX {
+            static ctx = null;
+            static init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+            static playClick() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.frequency.setValueAtTime(550, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(150, this.ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.1);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.1);
+            }
+            static playSuccess() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const playTone = (freq, start, duration) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.06, start);
+                    gain.gain.linearRampToValueAtTime(0, start + duration);
+                    osc.start(start);
+                    osc.stop(start + duration);
+                };
+                playTone(523.25, now, 0.1); 
+                playTone(659.25, now + 0.1, 0.1); 
+                playTone(783.99, now + 0.2, 0.15); 
+                playTone(1046.50, now + 0.35, 0.3); 
+            }
+            static playError() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(160, this.ctx.currentTime);
+                osc.frequency.setValueAtTime(110, this.ctx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.3);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.3);
+            }
+        }
+
+        window.onload = function() {
+            renderWordPool();
+            initDropdowns();
+
+            // Sayfada başka yere tıklanınca açık dropdownları kapat
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.relative.inline-block')) {
+                    closeAllDropdowns();
+                }
+            });
+        };
+
+        // Bir dizinin kopyasını çıkarıp rastgele karıştırmak için yardımcı Fisher-Yates algoritması
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Tüm dropdown'ları ilk yüklemede kurar
+        function initDropdowns() {
+            Object.keys(dialogueData).forEach(slotId => {
+                renderDropdownContents(Number(slotId));
+            });
+        }
+
+        // Belirli bir slotun dropdown listesini karıştırarak dinamik olarak oluşturur
+        function renderDropdownContents(slotId) {
+            const dropdownEl = document.getElementById(`dropdown-${slotId}`);
+            if (!dropdownEl) return;
+
+            dropdownEl.innerHTML = '';
+            
+            // Kelimelerin sırasını karıştırıyoruz (poolWords içinde 'أَنْقَرَة' bulunmamaktadır)
+            const shuffledWords = shuffleArray(poolWords);
+            
+            // Karışık sıradaki seçenekleri oluşturup ekliyoruz
+            shuffledWords.forEach(word => {
+                const optionBtn = document.createElement('button');
+                optionBtn.className = "w-full text-right px-5 py-2.5 hover:bg-indigo-50 text-gray-800 font-bold text-lg sm:text-xl border-b border-gray-100 last:border-0 transition-colors";
+                optionBtn.innerText = word;
+                optionBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    selectWordForSlot(slotId, word);
+                };
+                dropdownEl.appendChild(optionBtn);
+            });
+
+            // Orijinale Sıfırlama Butonu
+            const resetOption = document.createElement('button');
+            resetOption.className = "w-full text-center py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold text-xs sm:text-sm border-t border-gray-100 transition-colors";
+            resetOption.innerHTML = `<i class="fa-solid fa-undo mr-1"></i> إِعادَة إِلى الأَصْل`;
+            resetOption.onclick = (e) => {
+                e.stopPropagation();
+                resetSlotToOriginal(slotId);
+            };
+            dropdownEl.appendChild(resetOption);
+        }
+
+        // Yönergeyi oynatıp oyunu tam ekran başlatan fonksiyon
+        function startActivity() {
+            AudioSFX.playClick();
+            
+            // Ses Çalma Entegrasyonu (yonerge.mp3)
+            try {
+                const yonergeAudio = new Audio('yonerge.mp3');
+                yonergeAudio.play().catch(e => {
+                    console.log("Ses çalma başlatılamadı:", e);
+                });
+            } catch (err) {
+                console.log("Ses yükleme hatası:", err);
+            }
+
+            // Tam Ekran Yapma
+            const docEl = document.documentElement;
+            if (docEl.requestFullscreen) {
+                docEl.requestFullscreen().catch(err => {
+                    console.log("Tam ekran izni reddedildi:", err);
+                });
+            } else if (docEl.webkitRequestFullscreen) { /* Safari */
+                docEl.webkitRequestFullscreen();
+            } else if (docEl.msRequestFullscreen) { /* IE11 */
+                docEl.msRequestFullscreen();
+            }
+
+            // Başlangıç ekranını gizleme ve süreyi başlatma
+            document.getElementById('startScreen').classList.add('hidden');
+            startTimer();
+        }
+
+        // Süre sayacını başlatır
+        function startTimer() {
+            clearInterval(timerInterval);
+            elapsedSeconds = 0;
+            document.getElementById('timerValue').innerText = "00:00";
+            timerInterval = setInterval(() => {
+                elapsedSeconds++;
+                const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+                const secs = String(elapsedSeconds % 60).padStart(2, '0');
+                document.getElementById('timerValue').innerText = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        // Üst kelime havuzunu ekrana basar
+        function renderWordPool() {
+            const poolEl = document.getElementById('wordPool');
+            poolEl.innerHTML = '';
+            poolWords.forEach(word => {
+                const wordCard = document.createElement('div');
+                wordCard.className = "bg-emerald-50 border-2 border-emerald-200 text-emerald-900 px-5 py-1.5 sm:py-2 rounded-2xl text-xl sm:text-2xl md:text-3xl font-bold shadow-md select-none cursor-default transition-all duration-300";
+                wordCard.innerText = word;
+                poolEl.appendChild(wordCard);
+            });
+        }
+
+        // Dropdown görünürlüğünü tetikler ve her tıklandığında listeyi yeniden karıştırır
+        function toggleDropdown(slotId) {
+            AudioSFX.playClick();
+            const dropdown = document.getElementById(`dropdown-${slotId}`);
+            const isShown = dropdown.classList.contains('show');
+            
+            closeAllDropdowns();
+            
+            if (!isShown) {
+                renderDropdownContents(slotId);
+                dropdown.classList.add('show');
+            }
+        }
+
+        function closeAllDropdowns() {
+            document.querySelectorAll('.custom-dropdown-menu').forEach(dropdown => {
+                dropdown.classList.remove('show');
+            });
+        }
+
+        // Belirli bir slot için seçim yapılması
+        function selectWordForSlot(slotId, word) {
+            AudioSFX.playClick();
+            dialogueData[slotId].selected = word;
+
+            // Slot görünümünü güncelle
+            const slotEl = document.getElementById(`slot-${slotId}`);
+            slotEl.innerHTML = `<span class="word-text text-indigo-950">${word}</span> <i class="fa-solid fa-caret-down text-xs opacity-60 mr-1.5"></i>`;
+            slotEl.className = "border-2 border-indigo-500 px-3 py-0.5 bg-indigo-50 rounded-2xl font-bold text-indigo-900 cursor-pointer transition-all duration-200 inline-flex items-center gap-1.5 text-lg sm:text-xl md:text-2xl lg:text-3xl";
+
+            closeAllDropdowns();
+            updateProgress();
+        }
+
+        // Slot'u orijinal kelimesine sıfırlar
+        function resetSlotToOriginal(slotId) {
+            AudioSFX.playClick();
+            dialogueData[slotId].selected = null;
+
+            let rawWord = dialogueData[slotId].original;
+
+            const slotEl = document.getElementById(`slot-${slotId}`);
+            slotEl.innerHTML = `<span class="word-text">${rawWord}</span> <i class="fa-solid fa-caret-down text-xs opacity-60 mr-1.5"></i>`;
+            slotEl.className = "border-2 border-indigo-200 hover:border-indigo-400 px-3 py-0.5 bg-indigo-50/30 rounded-2xl font-bold text-indigo-800 cursor-pointer transition-all duration-200 inline-flex items-center gap-1.5 text-lg sm:text-xl md:text-2xl lg:text-3xl underline decoration-2 decoration-indigo-400 underline-offset-4";
+
+            closeAllDropdowns();
+            updateProgress();
+        }
+
+        // İlerleme yüzdesini ve grafiğini günceller
+        function updateProgress() {
+            const slotKeys = Object.keys(dialogueData);
+            const totalSlots = slotKeys.length;
+            let filledSlots = 0;
+            slotKeys.forEach(i => {
+                if (dialogueData[i].selected !== null) {
+                    filledSlots++;
+                }
+            });
+            const percent = Math.round((filledSlots / totalSlots) * 100);
+            
+            document.getElementById('progressBar').style.width = `${percent}%`;
+            document.getElementById('progressPercent').innerText = `${percent}%`;
+        }
+
+        // Sonucu kontrol eder
+        function evaluateActivity() {
+            const slotKeys = Object.keys(dialogueData);
+            const totalSlots = slotKeys.length;
+            let filledCount = 0;
+            slotKeys.forEach(i => {
+                if (dialogueData[i].selected !== null) filledCount++;
+            });
+
+            // Eksik Kelimeler Varsa Arapça Bildirim
+            if (filledCount < totalSlots) {
+                AudioSFX.playError();
+                showCustomMessage("هُناك كَلِمات ناقِصَة!", "يُرْجى مَلْء جَميع الفَراغات قَبْل التَّحَقُّق مِن الإِجابَة.", "warning");
+                return;
+            }
+
+            // Kontrol et butonuna basıldığı an model çözüm butonunu aktifleştir ve stillerini güncelle
+            const modelBtn = document.getElementById('modelAnswerBtn');
+            modelBtn.disabled = false;
+            modelBtn.className = "w-full sm:w-auto px-6 py-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-base sm:text-lg rounded-2xl transition-all border border-indigo-200 cursor-pointer opacity-100 animate-pulse";
+            
+            setTimeout(() => {
+                modelBtn.classList.remove('animate-pulse');
+            }, 1500);
+
+            // Doğruluk Analizi
+            let isAllCorrect = true;
+            let correctSlots = [];
+            let incorrectSlots = [];
+
+            slotKeys.forEach(slotIdStr => {
+                const slotId = Number(slotIdStr);
+                const selected = dialogueData[slotId].selected;
+                const correctList = dialogueData[slotId].correct;
+                
+                let isCorrect = correctList.includes(selected);
+
+                if (isCorrect) {
+                    correctSlots.push(slotId);
+                } else {
+                    isAllCorrect = false;
+                    incorrectSlots.push(slotId);
+                }
+            });
+
+            // DOĞRU SLOTLARA yeşil tik ekle
+            correctSlots.forEach(slotId => {
+                const slotEl = document.getElementById(`slot-${slotId}`);
+                const selected = dialogueData[slotId].selected;
+                slotEl.innerHTML = `<span class="word-text text-emerald-800">${selected}</span> <i class="fa-solid fa-circle-check text-xs text-emerald-500 mr-1.5"></i>`;
+                slotEl.className = "border-2 border-emerald-500 px-3 py-0.5 bg-emerald-50 rounded-2xl font-bold text-emerald-800 cursor-pointer transition-all duration-200 inline-flex items-center gap-1.5 text-lg sm:text-xl md:text-2xl lg:text-3xl";
+            });
+
+            // YANLIŞ SLOTLARA kırmızı çarpı ekle
+            incorrectSlots.forEach(slotId => {
+                const slotEl = document.getElementById(`slot-${slotId}`);
+                const selected = dialogueData[slotId].selected;
+                slotEl.innerHTML = `<span class="word-text text-rose-800">${selected}</span> <i class="fa-solid fa-circle-xmark text-xs text-rose-500 mr-1.5"></i>`;
+                slotEl.className = "border-2 border-rose-500 px-3 py-0.5 bg-rose-50 rounded-2xl font-bold text-rose-800 cursor-pointer transition-all duration-200 inline-flex items-center gap-1.5 text-lg sm:text-xl md:text-2xl lg:text-3xl";
+            });
+
+            if (isAllCorrect) {
+                AudioSFX.playSuccess();
+                triggerConfetti();
+                
+                // Sonuç modalını aç
+                document.getElementById('resultTime').innerText = document.getElementById('timerValue').innerText;
+                clearInterval(timerInterval);
+
+                document.getElementById('resultModal').classList.remove('hidden');
+            } else {
+                AudioSFX.playError();
+                showCustomMessage("هُناك أَخْطاء!", "بَعْض الكَلِمات في غَيْر مَكَانِها الصَّحيح. تَمَّتْ إِشارَتُها بِالأَحْمَر.", "error");
+            }
+        }
+
+        // Her şeyi sıfırlar
+        function resetAll() {
+            AudioSFX.playClick();
+            closeAllDropdowns();
+            Object.keys(dialogueData).forEach(i => {
+                resetSlotToOriginal(Number(i));
+            });
+            startTimer();
+            updateProgress();
+
+            // Model çözüm butonunu tekrar pasif hale getir
+            const modelBtn = document.getElementById('modelAnswerBtn');
+            modelBtn.disabled = true;
+            modelBtn.className = "w-full sm:w-auto px-6 py-3 bg-gray-100 text-gray-400 font-bold text-base sm:text-lg rounded-2xl opacity-50 cursor-not-allowed transition-all border border-transparent";
+        }
+
+        // Sağ alttan çıkan Arapça bildirim pencereleri
+        function showCustomMessage(title, text, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `fixed bottom-6 right-6 z-[200] max-w-md p-5 rounded-3xl shadow-2xl flex items-start space-x-4 space-x-reverse border animate-bounce ${
+                type === 'warning' ? 'bg-amber-50 border-amber-300 text-amber-900' :
+                type === 'error' ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+            }`;
+            
+            const icon = type === 'warning' ? '<i class="fa-solid fa-triangle-exclamation text-xl"></i>' :
+                         type === 'error' ? '<i class="fa-solid fa-circle-xmark text-xl"></i>' : '<i class="fa-solid fa-circle-check text-xl"></i>';
+
+            alertDiv.innerHTML = `
+                <span class="shrink-0">${icon}</span>
+                <div>
+                    <strong class="block font-bold text-base sm:text-lg">${title}</strong>
+                    <span class="text-xs sm:text-sm opacity-90">${text}</span>
+                </div>
+            `;
+            document.body.appendChild(alertDiv);
+            setTimeout(() => { alertDiv.remove(); }, 3500);
+        }
+
+        // Modalların Gösterimi / Kapatılması
+        function showModelAnswer() {
+            AudioSFX.playClick();
+            document.getElementById('modelAnswerModal').classList.remove('hidden');
+        }
+        function hideModelAnswer() {
+            AudioSFX.playClick();
+            document.getElementById('modelAnswerModal').classList.add('hidden');
+        }
+        function closeResultModal() {
+            AudioSFX.playClick();
+            document.getElementById('resultModal').classList.add('hidden');
+        }
+
+        // Başarı Durumunda Konfeti Yağmuru
+        function triggerConfetti() {
+            const count = 200;
+            const defaults = { origin: { y: 0.7 } };
+
+            function fire(particleRatio, opts) {
+                confetti(Object.assign({}, defaults, opts, {
+                    particleCount: Math.floor(count * particleRatio)
+                }));
+            }
+
+            fire(0.25, { spread: 26, startVelocity: 55 });
+            fire(0.2, { spread: 60 });
+            fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+            fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+            fire(0.1, { spread: 120, startVelocity: 45 });
+        }
+    </script>
+</body>
+</html>
